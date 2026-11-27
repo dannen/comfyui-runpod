@@ -4,8 +4,9 @@ project.local.conf
 *.auth
 *.env
 s3-credentials
-# Model files (models.txt is the list; populate-volume.sh downloads here)
-models/
+# Model files (models.txt is the list; populate-volume.sh downloads here). /models also
+# matches a symlink to a shared folder (tools/share-models.py).
+/models
 results/
 __pycache__/
 *.pyc

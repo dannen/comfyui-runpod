@@ -347,8 +347,10 @@ What a working endpoint needed, for when one is added:
    `models.txt` and `custom_nodes.txt` (or start from `examples/`).
 3. Pin custom nodes in `custom_nodes.txt` only if the workflows need them.
 4. Put UI workflows in `workflows/`, API exports in `api/`.
-5. `./build.sh --cu128 --cache`, `./run-local.sh` (or `--cpu`), test with
-   `tools/comfy.py run`. Measure VRAM and time at the sizes you'll use.
+5. Other projects on this machine sharing a models folder? `tools/share-models.py
+   adopt DEST` links this one (section 11). Then `./build.sh --cu128 --cache`,
+   `./run-local.sh` (or `--cpu`), test with `tools/comfy.py run`. Measure VRAM and
+   time at the sizes you'll use.
 6. `tools/gpus.py`; `tools/pod.py create-volume <DC>` for each chosen datacenter;
    fill them (section 4).
 7. Commit, `./build.sh --push` (and `--cu128 --push`), `tools/pod.py create`.

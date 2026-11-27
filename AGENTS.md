@@ -78,7 +78,9 @@ until they're deleted.
 3. Put the workflows in `workflows/` (UI format) and `api/` (Export (API)).
 4. Build and test locally: `./build.sh --cu128 --cache`, then `./run-local.sh`
    (or `--cpu`), then `tools/comfy.py run`. Measure VRAM and time at real sizes.
-   That decides which GPU to rent.
+   That decides which GPU to rent. If the person has other projects on this machine
+   with a shared models folder, ask before linking this one into it
+   (`tools/share-models.py adopt`, README "Several projects on one machine").
 5. `tools/gpus.py`. Create a volume in each chosen datacenter and fill it,
    usually with `tools/fill-volume.py` (`DESIGN.md` section 4 ranks the ways).
 6. Commit, then `./build.sh --push` (it needs a clean tree), then
@@ -91,6 +93,11 @@ until they're deleted.
 8. Record the results in the project's own `AGENTS.md` and `README.md`.
 
 ## Gotchas (each one has cost real debugging time)
+
+- A project's `models/` may be a **symlink to a shared folder** that holds every
+  local project's models (`tools/share-models.py status DIR` tells). Never upload,
+  sync, `rm -rf` or `chmod -R` it as if it belonged to this project. Upload single
+  files or the paths in this project's `models.txt`. Pods don't use it.
 
 - A network volume mounts only in its own datacenter. That's why there is one
   volume per datacenter.

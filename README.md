@@ -30,7 +30,8 @@ What you get:
   - `populate-volume.sh`: seed a volume from your machine through the S3 gateway (small files).
   - `fetch-models.sh`: copy models from a Cloudflare R2 bucket (also used at boot).
   - `share-models.py`: several projects on one machine share one local models folder
-    (each `models/` becomes a symlink to it), so a model is downloaded once. Local only.
+    (each `models/` becomes a symlink to it), so a model is downloaded once. Local only;
+    see [Several projects on one machine](#several-projects-on-one-machine-one-models-folder).
 - **Local runs** (`run-local.sh`): the image on your GPU, folders mounted; ports and folders in `~/.config/run-local/<project>.conf`, 127.0.0.1 unless you set `BIND` (and `AUTH_FILE` for a password). The same script works in every project made from this one.
 
 **Using an AI coding agent?** Point it at [AGENTS.md](AGENTS.md). It covers
@@ -91,6 +92,36 @@ tools/comfy.py check workflows/*.json   # every node type installed?
 
 Release builds: commit, then `./build.sh --push` and `./build.sh --cu128 --push`
 (no cache, clean tree required, tagged by commit).
+
+### Several projects on one machine: one models folder
+
+Each project downloads its models into its own `models/`. With several projects
+side by side, `tools/share-models.py` moves them into one shared folder, in the
+`models.txt` layout (`diffusion_models/`, `vae/`, ...), and makes each project's
+`models/` a symlink to it, so a model is downloaded once and every project finds it.
+`run-local.sh`, `start.sh` and your scripts keep using `./models` as before.
+
+```bash
+cd ..                                              # the folder that holds the projects
+comfyui-runpod/tools/share-models.py check  proj-a proj-b   # paths two projects want with different SHA-256s
+comfyui-runpod/tools/share-models.py adopt  proj-a proj-b   # move into ./models, link each project's models/
+comfyui-runpod/tools/share-models.py status proj-a proj-b   # where each models/ points
+```
+
+- The shared folder is `models/` beside the first project (`--store DIR` for another,
+  on the same filesystem: files are moved, not copied).
+- `adopt` stops if `check` finds a clash. A file that's already in the shared folder is
+  dropped from the project only if it's the same file or has the same SHA-256;
+  anything else stays, is reported, and that project keeps its own `models/`.
+- A new project from `tools/new-project.sh` starts with its own `models/`: run `adopt`
+  on it (before or after its first download) to link it too.
+- **Git:** `/models` in this repo's `.gitignore` covers the symlink. Older projects with
+  `models/` (folders only) show `models` as untracked: change it to `/models`, or add
+  `/models` to `.git/info/exclude`.
+- **Never upload a shared `models/`** (`tools/r2.sh push`, a volume sync): it holds every
+  project's files. Upload single files, or the paths in that project's `models.txt`.
+- Local only: pods still get their models from `models.txt`, R2 or a network volume.
+- Each project's ComfyUI lists every project's models in its loaders.
 
 ## Run on RunPod
 
