@@ -123,6 +123,34 @@ comfyui-runpod/tools/share-models.py status proj-a proj-b   # where each models/
 - Local only: pods still get their models from `models.txt`, R2 or a network volume.
 - Each project's ComfyUI lists every project's models in its loaders.
 
+**Adding a model by hand.** Put it in the shared folder and every linked project's
+running container has it at once (they all mount that folder):
+
+- Use the subfolder the loader reads: `loras/`, `vae/`, `diffusion_models/`,
+  `text_encoders/`, `upscale_models/`, ... (not the top level).
+- Then refresh ComfyUI: **R** in the browser tab, or reload the page. It doesn't watch
+  the folder; no restart is needed.
+- Copy or download it under another name and rename it when it's complete; a
+  half-written file shows up in the list and fails to load.
+- This baseline's images see every subfolder (ComfyUI's `models/` is linked to the
+  mount). An image that maps only some subfolders in its own `extra_model_paths.yaml`
+  sees only those; others need a line there and a rebuild.
+- Node packs with fixed paths (e.g. `microsoft/<repo>/...`, rembg, BiRefNet) only find
+  a file at the exact path they expect.
+- Pods don't get it: add a `models.txt` line (`tools/hf-sha256.py --write` fills in
+  the SHA-256) if a workflow you'll run on RunPod needs it.
+
+**Links instead of copies.** A container sees only what's inside the mounted folder:
+
+| In the shared folder | In the container |
+|---|---|
+| hardlink (`ln FILE ...`) to a file anywhere on the same filesystem | works |
+| relative symlink to a file inside the shared folder (`ln -s ../vae/x.safetensors`) | works |
+| symlink to a file outside the shared folder (e.g. `~/Downloads/x.safetensors`) | **broken**: ComfyUI still lists it, then fails to load it |
+
+So link a file that lives elsewhere with a hardlink (same filesystem only), or move
+it into the shared folder. Deleting either name of a hardlinked file keeps the other.
+
 ## Run on RunPod
 
 API key: `RUNPOD_API_KEY`, or the file in `RUNPOD_KEY_FILE` (default

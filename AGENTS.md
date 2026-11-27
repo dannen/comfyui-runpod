@@ -98,6 +98,9 @@ until they're deleted.
   local project's models (`tools/share-models.py status DIR` tells). Never upload,
   sync, `rm -rf` or `chmod -R` it as if it belonged to this project. Upload single
   files or the paths in this project's `models.txt`. Pods don't use it.
+  To add a file that lives elsewhere, hardlink or move it in: a symlink pointing
+  outside the mounted folder is broken inside the container, yet ComfyUI still
+  lists it (README "Links instead of copies"). New files need a ComfyUI refresh (R).
 
 - A network volume mounts only in its own datacenter. That's why there is one
   volume per datacenter.
