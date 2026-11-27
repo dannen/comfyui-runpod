@@ -29,6 +29,8 @@ What you get:
     `models.txt` URLs or R2), check the SHA-256s, delete the pod.
   - `populate-volume.sh`: seed a volume from your machine through the S3 gateway (small files).
   - `fetch-models.sh`: copy models from a Cloudflare R2 bucket (also used at boot).
+  - `share-models.py`: several projects on one machine share one local models folder
+    (each `models/` becomes a symlink to it), so a model is downloaded once. Local only.
 - **Local runs** (`run-local.sh`): the image on your GPU, folders mounted; ports and folders in `~/.config/run-local/<project>.conf`, 127.0.0.1 unless you set `BIND` (and `AUTH_FILE` for a password). The same script works in every project made from this one.
 
 **Using an AI coding agent?** Point it at [AGENTS.md](AGENTS.md). It covers
@@ -48,7 +50,7 @@ api/                API-format workflows for tools/comfy.py (smoke.json needs no
 examples/           ready model lists, pinned nodes and workflows per model family
 app/                optional second web app next to ComfyUI (see app/README.md)
 Dockerfile build.sh start.sh run-local.sh
-tools/              pod.py gpus.py comfy.py hf-sha256.py template-models.py new-project.sh
+tools/              pod.py gpus.py comfy.py hf-sha256.py template-models.py new-project.sh share-models.py
                     fill-volume.py rp.py
                     volume-job.sh populate-volume.sh fetch-models.sh
 ```
@@ -124,6 +126,7 @@ One bucket for all projects, one prefix per project (`R2_PREFIX`, e.g.
 
 ```bash
 tools/r2.sh push ./models      # upload (read-write key); prints models.txt lines for new files
+                               # (not in a project whose models/ is shared: share-models.py)
 tools/r2.sh list               # what's under the prefix
 tools/fill-volume.py US-KS-2 --source r2   # R2 -> a volume, by a pod in its datacenter
 ```

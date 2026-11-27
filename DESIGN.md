@@ -330,6 +330,10 @@ What a working endpoint needed, for when one is added:
   root, no capabilities, models read-only. `run-local.sh check` shows it.
 - Host folders are mounted over `/workspace/*`; the container runs as root, so
   `start.sh` chowns new files to `PUID:PGID` every few seconds.
+- Several projects on one machine: `tools/share-models.py adopt` moves their
+  `models/` into one shared folder (models.txt layout) and symlinks each to it, so a
+  file is downloaded once. Clashing paths are checked by SHA-256 first. Pods are
+  unaffected; never upload a shared `models/` (it holds every project's files).
 - `--cpu` boots the image without a GPU: good enough to test `start.sh`, node
   imports, workflows that don't need a model, and the client.
 
