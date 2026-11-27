@@ -29,7 +29,7 @@ What you get:
     `models.txt` URLs or R2), check the SHA-256s, delete the pod.
   - `populate-volume.sh`: seed a volume from your machine through the S3 gateway (small files).
   - `fetch-models.sh`: copy models from a Cloudflare R2 bucket (also used at boot).
-- **Local runs** (`run-local.sh`): the image on your GPU, folders mounted, no password.
+- **Local runs** (`run-local.sh`): the image on your GPU, folders mounted; ports and folders in `~/.config/run-local/<project>.conf`, 127.0.0.1 unless you set `BIND` (and `AUTH_FILE` for a password). The same script works in every project made from this one.
 
 **Using an AI coding agent?** Point it at [AGENTS.md](AGENTS.md). It covers
 what to ask you up front, which steps need your confirmation (anything

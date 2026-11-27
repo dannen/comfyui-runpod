@@ -318,8 +318,16 @@ What a working endpoint needed, for when one is added:
 
 ## 11. Local runs (run-local.sh)
 
+- One `run-local.sh` for every project (this repo's is the master): copy it
+  unchanged; what differs goes in `project.conf`, the user's ports and folders in
+  `~/.config/run-local/<PROJECT>.conf` (`--config FILE` instead).
 - NVIDIA Container Toolkit, `--gpus all`, the cu128 image (works with driver 580
-  and older ones). Ports on 127.0.0.1 only, so `POD_AUTH=off`.
+  and older ones). Ports on 127.0.0.1 by default (`POD_AUTH=off`); `BIND=0.0.0.0`
+  opens them to the LAN, and `AUTH_FILE` (user:password) then sets `POD_AUTH`.
+- `LOCAL_MODE=locked` is for images built to run as the user with
+  `/opt/relay-nginx.conf`: ComfyUI on an internal Docker network (no internet), an
+  nginx relay container publishing it with a CSP and a Host allowlist, read-only
+  root, no capabilities, models read-only. `run-local.sh check` shows it.
 - Host folders are mounted over `/workspace/*`; the container runs as root, so
   `start.sh` chowns new files to `PUID:PGID` every few seconds.
 - `--cpu` boots the image without a GPU: good enough to test `start.sh`, node
