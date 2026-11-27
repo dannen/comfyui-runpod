@@ -41,9 +41,9 @@ regenerated exactly. Then write `example.conf` and `README.md` by hand.
 
 ## Status
 
-Checked 2026-10-24: every node type in all 17 workflows is registered in the
-baseline's ComfyUI (v0.41.3), and the wan2.2-animate image (the one example
-with custom nodes) builds with all its packs importing. None has been run with
+Checked 2026-11-27: every node type in the 16 core-only workflows is registered
+in the baseline's ComfyUI (v0.46.0); the wan2.2-animate workflow needs its own
+packs (checked 2026-10-24 on v0.41.3: its image builds with all of them importing). None has been run with
 its models or on a pod yet. The lists are only as right as the templates:
 check the first boot's log and ComfyUI's missing-model warnings, and run
 `tools/comfy.py check workflows/*.json` against your image.
